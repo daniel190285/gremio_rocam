@@ -3,55 +3,139 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Painel Admin - Gremio Rocam</title>
+    <title>Painel Admin - Grêmio Rocam</title>
     <style>
-      * {
+      *,
+      *::before,
+      *::after {
         box-sizing: border-box;
         margin: 0;
         padding: 0;
         font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
       }
 
+      :root {
+        --bg-principal: #0f172a;
+        --bg-superficie: #1e293b;
+        --bg-elevado: #334155;
+        --borda-suave: rgba(148, 163, 184, 0.2);
+        --texto-principal: #f8fafc;
+        --texto-secundario: #94a3b8;
+        --ambar: #f59e0b;
+        --ambar-hover: #d97706;
+        --esmeralda: #10b981;
+        --esmeralda-hover: #059669;
+        --perigo: #ef4444;
+        --perigo-hover: #dc2626;
+      }
+
       body {
-        background-color: #141414;
-        color: #ffffff;
+        background-color: var(--bg-principal);
+        color: var(--texto-principal);
         padding-bottom: 50px;
+        min-height: 100vh;
       }
 
       header {
-        background: #000;
-        padding: 20px 4%;
-        display: flex;
+        background-color: rgba(15, 23, 42, 0.95);
+        padding: 16px 4%;
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
         align-items: center;
-        justify-content: space-between;
-        border-bottom: 1px solid #333;
+        gap: 12px;
+        border-bottom: 1px solid var(--borda-suave);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        backdrop-filter: blur(8px);
       }
 
-      .logo {
-        color: #e50914;
-        font-size: 1.8rem;
-        font-weight: bold;
+      .header-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        justify-self: start;
+      }
+
+      .logo-img {
+        width: 80px;
+        height: 80px;
+        object-fit: contain;
+        border-radius: 8px;
+        border: 1px solid rgba(245, 158, 11, 0.45);
+        background-color: var(--bg-superficie);
+        padding: 3px;
+      }
+
+      .header-center {
+        text-align: center;
+        justify-self: center;
+      }
+
+      .titulo-site {
+        color: var(--ambar);
+        font-size: 1.45rem;
+        font-weight: 800;
+        letter-spacing: 0.8px;
+      }
+
+      .subtitulo-admin {
+        display: block;
+        font-size: 0.75rem;
+        color: var(--texto-secundario);
+        text-transform: uppercase;
         letter-spacing: 1px;
+        margin-top: 2px;
+      }
+
+      .header-right {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        justify-self: end;
+      }
+
+      .link-voltar {
+        color: var(--texto-principal);
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 600;
+        padding: 7px 12px;
+        border-radius: 6px;
+        border: 1px solid var(--borda-suave);
+        background-color: var(--bg-superficie);
+        transition:
+          border-color 0.2s,
+          color 0.2s;
+        white-space: nowrap;
+      }
+
+      .link-voltar:hover {
+        border-color: var(--ambar);
+        color: var(--ambar);
       }
 
       .btn-header {
         background-color: transparent;
-        color: #fff;
-        border: 1px solid #e50914;
+        color: var(--ambar);
+        border: 1px solid var(--ambar);
         padding: 8px 16px;
-        border-radius: 4px;
+        border-radius: 6px;
         cursor: pointer;
-        font-weight: bold;
-        transition: 0.2s;
+        font-weight: 700;
+        transition:
+          background-color 0.2s,
+          color 0.2s;
       }
 
       .btn-header:hover {
-        background-color: #e50914;
+        background-color: var(--ambar);
+        color: #0f172a;
       }
 
       /* Container Principal do Painel */
       .container {
-        padding: 30px 4%;
+        padding: 32px 4%;
         max-width: 1200px;
         margin: 0 auto;
       }
@@ -60,31 +144,45 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-bottom: 25px;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+
+      .actions-bar h2 {
+        font-size: 1.35rem;
+        color: var(--texto-principal);
+        border-left: 4px solid var(--ambar);
+        padding-left: 12px;
       }
 
       .btn-novo {
-        background-color: #46d369;
-        color: white;
+        background-color: var(--esmeralda);
+        color: #06281e;
         border: none;
         padding: 10px 20px;
-        font-size: 1rem;
-        font-weight: bold;
-        border-radius: 4px;
+        font-size: 0.95rem;
+        font-weight: 700;
+        border-radius: 6px;
         cursor: pointer;
-        transition: background 0.2s;
+        transition:
+          background-color 0.2s,
+          transform 0.15s;
       }
 
       .btn-novo:hover {
-        background-color: #38b056;
+        background-color: var(--esmeralda-hover);
+        color: #ffffff;
+        transform: translateY(-1px);
       }
 
       /* Tabela de Produtos */
       .tabela-container {
-        background-color: #181818;
-        border-radius: 8px;
+        background-color: var(--bg-superficie);
+        border-radius: 10px;
         overflow-x: auto;
-        border: 1px solid #333;
+        border: 1px solid var(--borda-suave);
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
       }
 
       table {
@@ -96,26 +194,39 @@
       th,
       td {
         padding: 15px;
-        border-bottom: 1px solid #2b2b2b;
+        border-bottom: 1px solid var(--borda-suave);
       }
 
       th {
-        background-color: #2b2b2b;
-        color: #e5e5e5;
-        font-size: 0.9rem;
+        background-color: #162033;
+        color: var(--ambar);
+        font-size: 0.82rem;
+        font-weight: 700;
         text-transform: uppercase;
+        letter-spacing: 0.6px;
+      }
+
+      tr:last-child td {
+        border-bottom: none;
       }
 
       tr:hover {
-        background-color: #222;
+        background-color: rgba(51, 65, 85, 0.45);
       }
 
       .prod-img-thumb {
-        width: 45px;
-        height: 45px;
+        width: 48px;
+        height: 48px;
         object-fit: contain;
-        background-color: #2b2b2b;
-        border-radius: 4px;
+        background-color: var(--bg-principal);
+        border: 1px solid var(--borda-suave);
+        border-radius: 6px;
+        padding: 2px;
+      }
+
+      .preco-destaque {
+        color: var(--esmeralda);
+        font-weight: 700;
       }
 
       /* Controle de Estoque Rápido */
@@ -126,45 +237,64 @@
       }
 
       .btn-qtd-small {
-        background-color: #333;
-        color: #fff;
-        border: 1px solid #555;
-        width: 26px;
-        height: 26px;
-        border-radius: 4px;
+        background-color: var(--bg-elevado);
+        color: var(--texto-principal);
+        border: 1px solid var(--borda-suave);
+        width: 28px;
+        height: 28px;
+        border-radius: 6px;
         cursor: pointer;
-        font-weight: bold;
+        font-weight: 700;
+        transition:
+          background-color 0.2s,
+          border-color 0.2s;
       }
 
       .btn-qtd-small:hover {
-        background-color: #555;
+        background-color: var(--ambar);
+        color: #0f172a;
+        border-color: var(--ambar);
+      }
+
+      .estoque-valor {
+        min-width: 30px;
+        text-align: center;
+        font-size: 1.05rem;
+        color: var(--esmeralda);
       }
 
       /* Botões de Ação na Tabela */
       .btn-acao {
         padding: 6px 12px;
         border: none;
-        border-radius: 4px;
+        border-radius: 6px;
         cursor: pointer;
-        font-weight: bold;
+        font-weight: 700;
         font-size: 0.85rem;
-        margin-right: 5px;
+        margin-right: 6px;
+        transition:
+          background-color 0.2s,
+          opacity 0.2s;
       }
 
       .btn-editar {
-        background-color: #3182ce;
-        color: white;
+        background-color: var(--ambar);
+        color: #0f172a;
       }
+
       .btn-editar:hover {
-        background-color: #2b6cb0;
+        background-color: var(--ambar-hover);
       }
 
       .btn-excluir {
-        background-color: #e50914;
-        color: white;
+        background-color: rgba(239, 68, 68, 0.16);
+        color: #fca5a5;
+        border: 1px solid rgba(239, 68, 68, 0.45);
       }
+
       .btn-excluir:hover {
-        background-color: #b90710;
+        background-color: var(--perigo);
+        color: #ffffff;
       }
 
       /* Modais */
@@ -175,29 +305,37 @@
         left: 0;
         width: 100%;
         height: 100%;
-        background: rgba(0, 0, 0, 0.85);
+        background: rgba(2, 6, 23, 0.85);
+        backdrop-filter: blur(4px);
         z-index: 200;
         justify-content: center;
         align-items: center;
+        padding: 16px;
       }
 
       .modal-content {
-        background-color: #181818;
-        padding: 30px;
-        border-radius: 8px;
-        width: 90%;
+        background-color: var(--bg-superficie);
+        padding: 28px;
+        border-radius: 10px;
+        width: 100%;
         max-width: 450px;
         position: relative;
-        border: 1px solid #333;
+        border: 1px solid var(--borda-suave);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
       }
 
       .close-modal {
         position: absolute;
-        top: 15px;
-        right: 15px;
-        color: #aaa;
-        font-size: 24px;
+        top: 14px;
+        right: 18px;
+        color: var(--texto-secundario);
+        font-size: 26px;
         cursor: pointer;
+        line-height: 1;
+      }
+
+      .close-modal:hover {
+        color: var(--ambar);
       }
 
       .form-group {
@@ -207,35 +345,47 @@
       .form-group label {
         display: block;
         font-size: 0.85rem;
-        margin-bottom: 5px;
-        color: #ccc;
+        margin-bottom: 6px;
+        color: var(--texto-secundario);
+        font-weight: 600;
       }
 
       .form-group input,
       .form-group select {
         width: 100%;
-        padding: 10px;
-        background: #2b2b2b;
-        border: 1px solid #444;
-        border-radius: 4px;
-        color: #fff;
+        padding: 10px 12px;
+        background: var(--bg-principal);
+        border: 1px solid var(--borda-suave);
+        border-radius: 6px;
+        color: var(--texto-principal);
+        font-size: 0.95rem;
+      }
+
+      .form-group input:focus,
+      .form-group select:focus {
+        outline: none;
+        border-color: var(--ambar);
       }
 
       .btn-submit {
-        background-color: #e50914;
-        color: white;
+        background-color: var(--esmeralda);
+        color: #06281e;
         border: none;
         padding: 12px;
         width: 100%;
         font-size: 1rem;
-        font-weight: bold;
-        border-radius: 4px;
+        font-weight: 700;
+        border-radius: 6px;
         cursor: pointer;
-        margin-top: 10px;
+        margin-top: 8px;
+        transition:
+          background-color 0.2s,
+          color 0.2s;
       }
 
       .btn-submit:hover {
-        background-color: #f40612;
+        background-color: var(--esmeralda-hover);
+        color: #ffffff;
       }
 
       /* Tela de Bloqueio (não autenticado) */
@@ -243,26 +393,56 @@
         display: flex;
         justify-content: center;
         align-items: center;
-        height: 70vh;
+        min-height: 75vh;
+        padding: 16px;
+      }
+
+      @media (max-width: 680px) {
+        header {
+          grid-template-columns: auto 1fr auto;
+          padding: 12px 3%;
+        }
+
+        .titulo-site {
+          font-size: 1.1rem;
+        }
+
+        .link-voltar {
+          padding: 6px 9px;
+          font-size: 0.8rem;
+        }
       }
     </style>
   </head>
   <body>
     <header>
-      <div class="logo">Geladeira da Rocam - Admin</div>
-      <a href="index.html" style="color: white; text-decoration: underline"
-        >Voltar para o Site</a
-      >
+      <div class="header-left">
+        <img
+          src="img/imagem_brasao_rocam.png"
+          alt="Brasão Grêmio Rocam"
+          class="logo-img"
+        />
+      </div>
 
-      <div id="auth-status">
-        <!-- Preenchido via JS -->
+      <div class="header-center">
+        <div class="titulo-site">Grêmio Rocam</div>
+        <span class="subtitulo-admin">Painel Administrativo</span>
+      </div>
+
+      <div class="header-right">
+        <a href="index.html" class="link-voltar">Voltar ao Site</a>
+        <div id="auth-status">
+          <!-- Preenchido via JS -->
+        </div>
       </div>
     </header>
 
     <!-- ÁREA 1: LOGIN (Exibida se não logado) -->
     <div id="login-container">
       <div class="modal-content">
-        <h2 style="margin-bottom: 20px; text-align: center">
+        <h2
+          style="margin-bottom: 20px; text-align: center; color: var(--ambar)"
+        >
           Acesso do Administrador
         </h2>
         <form onsubmit="realizarLogin(event)">
@@ -321,7 +501,9 @@
     <div class="modal" id="modal-produto">
       <div class="modal-content">
         <span class="close-modal" onclick="fecharModal()">&times;</span>
-        <h2 id="modal-titulo" style="margin-bottom: 20px">Novo Produto</h2>
+        <h2 id="modal-titulo" style="margin-bottom: 20px; color: var(--ambar)">
+          Novo Produto
+        </h2>
         <form id="form-produto" onsubmit="salvarProduto(event)">
           <input type="hidden" id="prod-id" />
 
@@ -480,11 +662,11 @@
               <td><img src="${imgUrl}" class="prod-img-thumb" alt="${prod.nome_p}" /></td>
               <td><strong>${prod.nome_p}</strong></td>
               <td>${prod.Categoria || "N/A"}</td>
-              <td>R$ ${parseFloat(prod.valor_p).toFixed(2).replace(".", ",")}</td>
+              <td class="preco-destaque">R$ ${parseFloat(prod.valor_p).toFixed(2).replace(".", ",")}</td>
               <td>
                 <div class="qtd-admin-control">
                   <button class="btn-qtd-small" onclick="alterarEstoqueRapido(${prod.id}, -1)">-</button>
-                  <strong style="min-width:30px; text-align:center; font-size: 1.05rem; color: #46d369;">${quantidadeEstoque}</strong>
+                  <strong class="estoque-valor">${quantidadeEstoque}</strong>
                   <button class="btn-qtd-small" onclick="alterarEstoqueRapido(${prod.id}, 1)">+</button>
                 </div>
               </td>
