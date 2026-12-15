@@ -156,6 +156,29 @@
         padding-left: 12px;
       }
 
+      .controles-periodo {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .select-periodo {
+        padding: 8px 12px;
+        background-color: var(--bg-superficie);
+        color: var(--texto-principal);
+        border: 1px solid var(--borda-suave);
+        border-radius: 6px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .select-periodo:focus {
+        outline: none;
+        border-color: var(--ambar);
+      }
+
       .btn-novo {
         background-color: var(--esmeralda);
         color: #06281e;
@@ -176,7 +199,7 @@
         transform: translateY(-1px);
       }
 
-      /* Tabela de Produtos */
+      /* Tabela de Produtos e Relatórios */
       .tabela-container {
         background-color: var(--bg-superficie);
         border-radius: 10px;
@@ -227,6 +250,38 @@
       .preco-destaque {
         color: var(--esmeralda);
         font-weight: 700;
+      }
+
+      /* Seção de Relatórios de Vendas */
+      .relatorios-section {
+        margin-top: 40px;
+      }
+
+      .relatorios-grid {
+        display: grid;
+        grid-template-columns: 1fr 1.25fr;
+        gap: 24px;
+        align-items: start;
+      }
+
+      .card-relatorio {
+        background-color: var(--bg-superficie);
+        border: 1px solid var(--borda-suave);
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+      }
+
+      .card-relatorio h3 {
+        font-size: 1.05rem;
+        color: var(--ambar);
+        margin-bottom: 16px;
+      }
+
+      .grafico-box {
+        position: relative;
+        height: 310px;
+        width: 100%;
       }
 
       /* Controle de Estoque Rápido */
@@ -397,6 +452,12 @@
         padding: 16px;
       }
 
+      @media (max-width: 900px) {
+        .relatorios-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
       @media (max-width: 680px) {
         header {
           grid-template-columns: auto 1fr auto;
@@ -495,6 +556,62 @@
           </tbody>
         </table>
       </div>
+
+      <!-- SEÇÃO DE VENDAS, COMPARAÇÃO DE ESTOQUE E ÚLTIMAS VENDAS -->
+      <div class="relatorios-section">
+        <div class="actions-bar">
+          <h2>Saída vs. Estoque e Últimas Vendas</h2>
+          <div class="controles-periodo">
+            <select
+              id="filtro-periodo"
+              class="select-periodo"
+              onchange="carregarRelatoriosVendas()"
+            >
+              <option value="hoje">Hoje</option>
+              <option value="7d">Últimos 7 dias</option>
+              <option value="30d" selected>Últimos 30 dias</option>
+              <option value="mes">Este mês</option>
+              <option value="tudo">Todo o período</option>
+            </select>
+            <button class="btn-header" onclick="carregarRelatoriosVendas()">
+              Atualizar Vendas
+            </button>
+          </div>
+        </div>
+
+        <div class="relatorios-grid">
+          <div class="card-relatorio">
+            <h3>Saída no Período vs. Estoque Atual</h3>
+            <div class="grafico-box">
+              <canvas id="grafico-comparacao-estoque"></canvas>
+            </div>
+          </div>
+
+          <div class="card-relatorio">
+            <h3>Últimas Vendas</h3>
+            <div class="tabela-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Data/Hora</th>
+                    <th>Cliente</th>
+                    <th>Produto</th>
+                    <th>Qtd</th>
+                    <th>Total</th>
+                  </tr>
+                </thead>
+                <tbody id="corpo-ultimas-vendas">
+                  <tr>
+                    <td colspan="5" style="text-align: center">
+                      Carregando vendas...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- MODAL PARA CADASTRAR / EDITAR PRODUTO -->
@@ -555,8 +672,9 @@
       </div>
     </div>
 
-    <!-- SDK Supabase -->
+    <!-- SDK Supabase e Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <script>
       const SUPABASE_URL = "https://nregekzgwdfaqtkufyse.supabase.co";
@@ -569,6 +687,8 @@
       );
 
       let listaProdutos = [];
+      let ultimaListaVendas = [];
+      let chartComparacaoEstoque = null;
 
       // --- VERIFICAÇÃO DE SESSÃO / INICIALIZAÇÃO ---
       window.addEventListener("DOMContentLoaded", async () => {
@@ -578,7 +698,7 @@
         atualizarInterface(session);
       });
 
-      function atualizarInterface(session) {
+      async function atualizarInterface(session) {
         const loginContainer = document.getElementById("login-container");
         const painelContainer = document.getElementById("painel-container");
         const authStatus = document.getElementById("auth-status");
@@ -587,7 +707,8 @@
           loginContainer.style.display = "none";
           painelContainer.style.display = "block";
           authStatus.innerHTML = `<button class="btn-header" onclick="realizarLogout()">Sair</button>`;
-          carregarProdutos();
+          await carregarProdutos();
+          await carregarRelatoriosVendas();
         } else {
           loginContainer.style.display = "flex";
           painelContainer.style.display = "none";
@@ -609,13 +730,13 @@
         if (error) {
           alert("Erro de autenticação: " + error.message);
         } else {
-          atualizarInterface(data.session);
+          await atualizarInterface(data.session);
         }
       }
 
       async function realizarLogout() {
         await supabaseClient.auth.signOut();
-        atualizarInterface(null);
+        await atualizarInterface(null);
       }
 
       // --- CARREGAR PRODUTOS DO SUPABASE ---
@@ -679,6 +800,214 @@
         });
       }
 
+      // --- CÁLCULO DO PERÍODO ---
+      function obterDataInicioPeriodo(periodo) {
+        const agora = new Date();
+
+        if (periodo === "hoje") {
+          return new Date(
+            agora.getFullYear(),
+            agora.getMonth(),
+            agora.getDate(),
+            0,
+            0,
+            0,
+            0,
+          ).toISOString();
+        }
+
+        if (periodo === "7d") {
+          return new Date(
+            agora.getTime() - 7 * 24 * 60 * 60 * 1000,
+          ).toISOString();
+        }
+
+        if (periodo === "30d") {
+          return new Date(
+            agora.getTime() - 30 * 24 * 60 * 60 * 1000,
+          ).toISOString();
+        }
+
+        if (periodo === "mes") {
+          return new Date(
+            agora.getFullYear(),
+            agora.getMonth(),
+            1,
+            0,
+            0,
+            0,
+            0,
+          ).toISOString();
+        }
+
+        return null;
+      }
+
+      // --- ÚLTIMAS VENDAS E COMPARAÇÃO DE SAÍDA VS. ESTOQUE ---
+      async function carregarRelatoriosVendas() {
+        const tbody = document.getElementById("corpo-ultimas-vendas");
+        const selectPeriodo = document.getElementById("filtro-periodo");
+        const periodo = selectPeriodo ? selectPeriodo.value : "30d";
+        const dataInicio = obterDataInicioPeriodo(periodo);
+
+        if (tbody) {
+          tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">Carregando vendas...</td></tr>`;
+        }
+
+        let query = supabaseClient
+          .from("vendas")
+          .select("*")
+          .order("created_at", { ascending: false });
+
+        if (dataInicio) {
+          query = query.gte("created_at", dataInicio);
+        }
+
+        const { data, error } = await query;
+
+        if (error) {
+          console.error("Erro ao buscar vendas:", error);
+          if (tbody) {
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">Erro ao carregar vendas.</td></tr>`;
+          }
+          return;
+        }
+
+        const vendas = data || [];
+        ultimaListaVendas = vendas;
+
+        if (tbody) {
+          if (vendas.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">Nenhuma venda no período selecionado.</td></tr>`;
+          } else {
+            tbody.innerHTML = vendas
+              .slice(0, 15)
+              .map((v) => {
+                const dataHora = v.created_at
+                  ? new Date(v.created_at).toLocaleString("pt-BR", {
+                      day: "2-digit",
+                      month: "2-digit",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })
+                  : "-";
+                const totalItem = Number(
+                  v.valor_total ??
+                    Number(v.valor_unitario || 0) * Number(v.quantidade || 0),
+                );
+
+                return `
+                  <tr>
+                    <td>${dataHora}</td>
+                    <td>${v.cliente || "-"}</td>
+                    <td><strong>${v.nome_produto || `Produto #${v.produto_id}`}</strong></td>
+                    <td>${Number(v.quantidade || 0)}</td>
+                    <td class="preco-destaque">${totalItem.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</td>
+                  </tr>
+                `;
+              })
+              .join("");
+          }
+        }
+
+        renderizarComparacaoEstoque(vendas);
+      }
+
+      function renderizarComparacaoEstoque(vendasPeriodo) {
+        const canvas = document.getElementById("grafico-comparacao-estoque");
+        if (!canvas) return;
+
+        const vendidosPorId = new Map();
+        const vendidosPorNome = new Map();
+
+        (vendasPeriodo || []).forEach((v) => {
+          const qtd = Number(v.quantidade || 0);
+          if (v.produto_id !== undefined && v.produto_id !== null) {
+            const chaveId = String(v.produto_id);
+            vendidosPorId.set(chaveId, (vendidosPorId.get(chaveId) || 0) + qtd);
+          }
+          if (v.nome_produto) {
+            const chaveNome = String(v.nome_produto).trim().toLowerCase();
+            vendidosPorNome.set(
+              chaveNome,
+              (vendidosPorNome.get(chaveNome) || 0) + qtd,
+            );
+          }
+        });
+
+        const comparacao = listaProdutos.map((prod) => {
+          const vendidosId = vendidosPorId.get(String(prod.id)) || 0;
+          const vendidosNome =
+            vendidosPorNome.get(
+              String(prod.nome_p || "")
+                .trim()
+                .toLowerCase(),
+            ) || 0;
+          const totalVendido = vendidosId > 0 ? vendidosId : vendidosNome;
+          const estoqueAtual = Math.max(0, Number(prod.quntidade_atual ?? 0));
+
+          return {
+            nome: prod.nome_p || `Produto #${prod.id}`,
+            vendidos: totalVendido,
+            estoque: estoqueAtual,
+          };
+        });
+
+        comparacao.sort(
+          (a, b) => b.vendidos - a.vendidos || b.estoque - a.estoque,
+        );
+        const topItens = comparacao.slice(0, 8);
+
+        if (chartComparacaoEstoque) {
+          chartComparacaoEstoque.destroy();
+        }
+
+        chartComparacaoEstoque = new Chart(canvas.getContext("2d"), {
+          type: "bar",
+          data: {
+            labels: topItens.map((item) => item.nome),
+            datasets: [
+              {
+                label: "Vendidos no período",
+                data: topItens.map((item) => item.vendidos),
+                backgroundColor: "rgba(245, 158, 11, 0.85)",
+                borderColor: "#f59e0b",
+                borderWidth: 1,
+                borderRadius: 6,
+              },
+              {
+                label: "Estoque atual",
+                data: topItens.map((item) => item.estoque),
+                backgroundColor: "rgba(16, 185, 129, 0.85)",
+                borderColor: "#10b981",
+                borderWidth: 1,
+                borderRadius: 6,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                labels: { color: "#f8fafc" },
+              },
+            },
+            scales: {
+              x: {
+                ticks: { color: "#94a3b8" },
+                grid: { color: "rgba(148, 163, 184, 0.12)" },
+              },
+              y: {
+                beginAtZero: true,
+                ticks: { color: "#94a3b8", precision: 0 },
+                grid: { color: "rgba(148, 163, 184, 0.12)" },
+              },
+            },
+          },
+        });
+      }
+
       // --- CADASTRAR / EDITAR PRODUTO ---
       async function salvarProduto(e) {
         e.preventDefault();
@@ -716,7 +1045,8 @@
         }
 
         fecharModal();
-        carregarProdutos();
+        await carregarProdutos();
+        renderizarComparacaoEstoque(ultimaListaVendas);
       }
 
       function editarProduto(id) {
@@ -758,6 +1088,7 @@
         } else {
           prod.quntidade_atual = novoEstoque;
           renderizarTabela();
+          renderizarComparacaoEstoque(ultimaListaVendas);
         }
       }
 
@@ -771,7 +1102,8 @@
           if (error) {
             alert("Erro ao excluir produto: " + error.message);
           } else {
-            carregarProdutos();
+            await carregarProdutos();
+            renderizarComparacaoEstoque(ultimaListaVendas);
           }
         }
       }
@@ -790,3 +1122,4 @@
     </script>
   </body>
 </html>
+```[cite: 1]
