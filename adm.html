@@ -1017,6 +1017,7 @@
 
       function renderizarComparacaoEstoque(vendasPeriodo) {
         const canvas = document.getElementById("grafico-comparacao-estoque");
+        const box = canvas ? canvas.parentElement : null;
         if (!canvas) return;
 
         const vendidosPorId = new Map();
@@ -1058,7 +1059,14 @@
         comparacao.sort(
           (a, b) => b.vendidos - a.vendidos || b.estoque - a.estoque,
         );
-        const topItens = comparacao.slice(0, 8);
+
+        // Todos os produtos cadastrados
+        const topItens = comparacao;
+
+        if (box) {
+          const alturaCalculada = Math.max(310, topItens.length * 48);
+          box.style.height = `${alturaCalculada}px`;
+        }
 
         if (chartComparacaoEstoque) {
           chartComparacaoEstoque.destroy();
@@ -1224,6 +1232,3 @@
     </script>
   </body>
 </html>
-
-
-
