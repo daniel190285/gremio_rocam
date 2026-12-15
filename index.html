@@ -1,0 +1,933 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="img/imagem_brasao_rocam.png" />
+    <title>Grêmio Rocam</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"
+    />
+    <style>
+      :root {
+        --bg-main: #0f172a;
+        --bg-surface: #1e293b;
+        --bg-surface-alt: #0b1120;
+        --border-subtle: #334155;
+        --text-primary: #f8fafc;
+        --text-secondary: #94a3b8;
+        --accent-gold: #f59e0b;
+        --accent-gold-hover: #d97706;
+        --accent-emerald: #10b981;
+        --accent-emerald-hover: #059669;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      }
+
+      body {
+        background-color: var(--bg-main);
+        color: var(--text-primary);
+        padding-bottom: 120px;
+      }
+
+      header {
+        background: rgba(15, 23, 42, 0.88);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border-subtle);
+        padding: 14px 4%;
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+      }
+
+      .logo {
+        display: contents; /* Faz a imagem e o span ocuparem colunas próprias do header */
+      }
+
+      .logo img {
+        grid-column: 1;
+        justify-self: start; /* Canto esquerdo */
+        height: 80px;
+        width: auto;
+        object-fit: contain;
+        filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5));
+      }
+
+      .logo span {
+        grid-column: 2;
+        justify-self: center; /* Exatamente no centro */
+        font-size: 2.3rem;
+        font-weight: 800;
+        letter-spacing: 0.5px;
+        white-space: nowrap;
+        background: linear-gradient(90deg, #ffffff 0%, #fbbf24 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .btn-header {
+        grid-column: 3;
+        justify-self: end; /* Canto direito */
+        background-color: rgba(255, 255, 255, 0.05);
+        color: var(--text-primary);
+        border: 1px solid var(--border-subtle);
+        padding: 9px 18px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 0.9rem;
+        font-weight: 600;
+        transition: all 0.2s ease;
+        text-decoration: none;
+      }
+
+      .btn-header:hover {
+        background-color: var(--accent-gold);
+        border-color: var(--accent-gold);
+        color: #0f172a;
+      }
+
+      /* Ajuste automático para telas de celular */
+      @media (max-width: 640px) {
+        .logo img {
+          height: 44px;
+        }
+
+        .logo span {
+          font-size: 1.35rem;
+        }
+
+        .btn-header {
+          padding: 7px 12px;
+          font-size: 0.8rem;
+        }
+      }
+
+      .categoria-titulo {
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin: 28px 4% 8px 4%;
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .categoria-titulo::before {
+        content: "";
+        display: inline-block;
+        width: 4px;
+        height: 20px;
+        background-color: var(--accent-gold);
+        border-radius: 2px;
+      }
+
+      .swiper {
+        width: 100%;
+        padding: 14px 4% 22px 4%;
+      }
+
+      .card-produto {
+        background-color: var(--bg-surface);
+        border-radius: 12px;
+        overflow: hidden;
+        transition:
+          transform 0.25s ease,
+          box-shadow 0.25s ease,
+          border-color 0.25s ease;
+        position: relative;
+        border: 1px solid var(--border-subtle);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      }
+
+      .card-produto:hover {
+        transform: translateY(-4px);
+        z-index: 5;
+        border-color: #475569;
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45);
+      }
+
+      .card-produto.com-quantidade {
+        border: 2px solid var(--accent-gold);
+        box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+      }
+
+      .card-produto img {
+        width: 100%;
+        height: 160px;
+        object-fit: contain;
+        padding: 14px;
+        background: radial-gradient(circle at center, #263349 0%, #162032 100%);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      }
+
+      .card-info {
+        padding: 14px;
+      }
+
+      .card-info h3 {
+        font-size: 0.98rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 6px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .card-info .preco {
+        color: var(--accent-emerald);
+        font-weight: 700;
+        font-size: 1.05rem;
+        margin-bottom: 12px;
+      }
+
+      .qtd-control {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background-color: var(--bg-surface-alt);
+        border: 1px solid var(--border-subtle);
+        border-radius: 8px;
+        padding: 4px 6px;
+      }
+
+      .btn-qtd {
+        background-color: var(--accent-gold);
+        color: #0f172a;
+        border: none;
+        width: 30px;
+        height: 30px;
+        border-radius: 6px;
+        font-size: 1.15rem;
+        font-weight: 800;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        user-select: none;
+        transition:
+          background 0.2s,
+          transform 0.1s;
+      }
+
+      .btn-qtd:hover {
+        background-color: var(--accent-gold-hover);
+      }
+
+      .btn-qtd:active {
+        transform: scale(0.94);
+      }
+
+      .qtd-numero {
+        font-weight: 700;
+        font-size: 0.95rem;
+        min-width: 24px;
+        text-align: center;
+        color: var(--text-primary);
+      }
+
+      .bar-checkout {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        background: rgba(11, 17, 32, 0.94);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-top: 1px solid var(--border-subtle);
+        padding: 16px 4%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        z-index: 100;
+        box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.4);
+      }
+
+      .total-container {
+        font-size: 1rem;
+        color: var(--text-secondary);
+        font-weight: 500;
+      }
+
+      .total-container span {
+        color: var(--accent-emerald);
+        font-weight: 800;
+        font-size: 1.35rem;
+        margin-left: 6px;
+      }
+
+      .btn-pix {
+        background-color: var(--accent-emerald);
+        color: #06281e;
+        border: none;
+        padding: 12px 26px;
+        font-size: 0.98rem;
+        font-weight: 800;
+        border-radius: 8px;
+        cursor: pointer;
+        transition:
+          background 0.2s,
+          transform 0.1s;
+        box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+      }
+
+      .btn-pix:hover:not(:disabled) {
+        background-color: var(--accent-emerald-hover);
+        color: #ffffff;
+      }
+
+      .btn-pix:active:not(:disabled) {
+        transform: scale(0.98);
+      }
+
+      .btn-pix:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+      }
+
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(2, 6, 23, 0.85);
+        backdrop-filter: blur(6px);
+        z-index: 200;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .modal-content {
+        background-color: var(--bg-surface);
+        padding: 28px;
+        border-radius: 14px;
+        text-align: center;
+        max-width: 430px;
+        width: 92%;
+        position: relative;
+        border: 1px solid var(--border-subtle);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+      }
+
+      .modal-content h2 {
+        font-size: 1.3rem;
+        color: var(--text-primary);
+      }
+
+      .close-modal {
+        position: absolute;
+        top: 12px;
+        right: 16px;
+        color: var(--text-secondary);
+        font-size: 24px;
+        cursor: pointer;
+        transition: color 0.2s;
+      }
+
+      .close-modal:hover {
+        color: var(--text-primary);
+      }
+
+      .input-cliente {
+        width: 100%;
+        padding: 11px 12px;
+        background: var(--bg-surface-alt);
+        border: 1px solid var(--border-subtle);
+        border-radius: 8px;
+        color: var(--text-primary);
+        font-size: 0.95rem;
+        outline: none;
+        transition: border-color 0.2s;
+      }
+
+      .input-cliente:focus {
+        border-color: var(--accent-gold);
+      }
+
+      .resumo-box {
+        max-height: 180px;
+        overflow-y: auto;
+        background: var(--bg-surface-alt);
+        border: 1px solid var(--border-subtle);
+        padding: 12px;
+        border-radius: 8px;
+        margin: 15px 0;
+        text-align: left;
+        font-size: 0.9rem;
+      }
+
+      .pix-textarea {
+        width: 100%;
+        padding: 10px;
+        background: var(--bg-surface-alt);
+        border: 1px solid var(--border-subtle);
+        border-radius: 8px;
+        color: var(--text-secondary);
+        font-size: 0.8rem;
+        text-align: center;
+        margin-bottom: 10px;
+        resize: none;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="logo">
+        <img
+          src="img/imagem_brasao_rocam.png"
+          alt="Brasão oficial do Grêmio Rocam com insígnias institucionais"
+        />
+        <span>Grêmio Rocam</span>
+      </div>
+      <a href="adm.html" class="btn-header">Login Admin</a>
+    </header>
+
+    <!-- Categoria 1: Bebidas -->
+    <h3 class="categoria-titulo">Bebidas</h3>
+    <div class="swiper swiperBebidas">
+      <div class="swiper-wrapper" id="lista-bebidas">
+        <p style="padding: 20px; color: var(--text-secondary)">
+          Carregando bebidas...
+        </p>
+      </div>
+    </div>
+
+    <!-- Categoria 2: Comida -->
+    <h3 class="categoria-titulo">Comidas & Sobremesas</h3>
+    <div class="swiper swiperComidas">
+      <div class="swiper-wrapper" id="lista-comidas">
+        <p style="padding: 20px; color: var(--text-secondary)">
+          Carregando comidas...
+        </p>
+      </div>
+    </div>
+
+    <!-- Barra Inferior de Checkout -->
+    <div class="bar-checkout">
+      <div class="total-container">
+        Total do Pedido: <span id="total-valor">R$ 0,00</span>
+      </div>
+      <button class="btn-pix" onclick="gerarPix()">Gerar Pix</button>
+    </div>
+
+    <!-- MODAL DE CHECKOUT (RESUMO E PIX) -->
+    <div class="modal" id="modal-pix">
+      <div class="modal-content">
+        <span class="close-modal" onclick="fecharModal()">&times;</span>
+
+        <!-- ETAPA 1: Nome do Cliente e Resumo do Pedido -->
+        <div id="checkout-etapa-1">
+          <h2>Resumo do Pedido</h2>
+
+          <div style="margin-top: 15px; text-align: left">
+            <label
+              style="
+                display: block;
+                font-size: 0.85rem;
+                color: var(--text-secondary);
+                margin-bottom: 6px;
+              "
+              >Seu Nome:</label
+            >
+            <input
+              type="text"
+              id="cliente-nome"
+              class="input-cliente"
+              placeholder="Digite seu nome completo"
+              required
+            />
+          </div>
+
+          <!-- Resumo dos itens -->
+          <div id="resumo-itens-container" class="resumo-box"></div>
+
+          <div
+            style="
+              text-align: right;
+              margin-bottom: 16px;
+              font-weight: 700;
+              color: var(--accent-emerald);
+              font-size: 1.15rem;
+            "
+          >
+            Total: <span id="resumo-total-valor">R$ 0,00</span>
+          </div>
+
+          <div style="display: flex; gap: 10px">
+            <button
+              type="button"
+              class="btn-header"
+              style="flex: 1; padding: 11px"
+              onclick="fecharModal()"
+            >
+              Voltar
+            </button>
+            <button
+              type="button"
+              class="btn-pix"
+              id="btn-continuar-pix"
+              style="flex: 1; padding: 11px"
+              onclick="avancarParaPix()"
+            >
+              Continuar
+            </button>
+          </div>
+        </div>
+
+        <!-- ETAPA 2: Código Pix (Oculto inicialmente) -->
+        <div id="checkout-etapa-2" style="display: none">
+          <h2>Pagamento Pix</h2>
+          <p
+            id="mensagem-agradecimento"
+            style="
+              margin-top: 8px;
+              font-size: 0.95rem;
+              color: var(--accent-gold);
+              font-weight: 700;
+            "
+          ></p>
+          <p
+            style="
+              margin-top: 5px;
+              font-size: 0.85rem;
+              color: var(--text-secondary);
+            "
+          >
+            Copie o código Pix abaixo para realizar o pagamento:
+          </p>
+
+          <div style="margin: 15px 0">
+            <textarea
+              id="pix-copia-cola"
+              class="pix-textarea"
+              readonly
+              rows="3"
+            ></textarea>
+            <button
+              type="button"
+              id="btn-copiar-pix"
+              class="btn-pix"
+              style="
+                width: 100%;
+                padding: 11px;
+                background-color: var(--accent-gold);
+                color: #0f172a;
+                box-shadow: 0 4px 14px rgba(245, 158, 11, 0.25);
+              "
+              onclick="copiarChavePix()"
+            >
+              Copiar Código Pix Copia e Cola
+            </button>
+          </div>
+
+          <p
+            id="modal-total-final"
+            style="
+              font-weight: 700;
+              color: var(--accent-emerald);
+              font-size: 1.15rem;
+              margin-bottom: 16px;
+            "
+          ></p>
+
+          <button
+            type="button"
+            id="btn-finalizar-pedido"
+            class="btn-pix"
+            style="width: 100%; padding: 12px"
+            onclick="finalizarPedido()"
+          >
+            Finalizar Pedido
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+      const SUPABASE_URL = "https://nregekzgwdfaqtkufyse.supabase.co";
+      const SUPABASE_KEY =
+        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5yZWdla3pnd2RmYXF0a3VmeXNlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjkyOTg3MDYsImV4cCI6MjA4NDg3NDcwNn0.wQFnic8Ysb7BrkGUnJdlGjxeEJ51l1di9uiA_epfyIY";
+
+      const supabaseClient = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY,
+      );
+
+      const CONFIG_PIX = {
+        chave: "wemichel86@gmail.com",
+        nome: "WELLINGTON MICHEL FRANCA",
+        cidade: "SAO PAULO",
+      };
+
+      const configSwiper = {
+        slidesPerView: 1.8,
+        spaceBetween: 15,
+        breakpoints: {
+          640: { slidesPerView: 2.5, spaceBetween: 20 },
+          768: { slidesPerView: 3.5, spaceBetween: 20 },
+          1024: { slidesPerView: 4.5, spaceBetween: 20 },
+        },
+      };
+
+      let swiperBebidas = new Swiper(".swiperBebidas", configSwiper);
+      let swiperComidas = new Swiper(".swiperComidas", configSwiper);
+
+      let total = 0;
+      let produtosCarregados = [];
+
+      function calcularCRC16(payload) {
+        let crc = 0xffff;
+        for (let i = 0; i < payload.length; i++) {
+          crc ^= payload.charCodeAt(i) << 8;
+          for (let j = 0; j < 8; j++) {
+            if ((crc & 0x8000) !== 0) {
+              crc = (crc << 1) ^ 0x1021;
+            } else {
+              crc <<= 1;
+            }
+            crc &= 0xffff;
+          }
+        }
+        return crc.toString(16).toUpperCase().padStart(4, "0");
+      }
+
+      function gerarPayloadBRCode(chave, nome, cidade, valor) {
+        function formatField(id, value) {
+          const limpo = String(value ?? "");
+          const len = limpo.length.toString().padStart(2, "0");
+          return `${id}${len}${limpo}`;
+        }
+
+        const merchantAccountInfo =
+          formatField("00", "BR.GOV.BCB.PIX") + formatField("01", chave);
+
+        let payload =
+          formatField("00", "01") +
+          formatField("26", merchantAccountInfo) +
+          formatField("52", "0000") +
+          formatField("53", "986") +
+          formatField("54", Number(valor).toFixed(2)) +
+          formatField("58", "BR") +
+          formatField("59", nome.substring(0, 25)) +
+          formatField("60", cidade.substring(0, 15)) +
+          formatField("62", formatField("05", "***")) +
+          "6304";
+
+        return payload + calcularCRC16(payload);
+      }
+
+      function criarCardHTML(item) {
+        const imagemValida =
+          item.imagem && item.imagem.trim() !== ""
+            ? item.imagem
+            : "https://images.unsplash.com/photo-1527960471264-932f39eb5846?w=500";
+
+        return `
+          <div class="swiper-slide">
+            <div class="card-produto" data-id="${item.id}" data-preco="${item.valor_p}">
+              <img 
+                src="${imagemValida}" 
+                alt="${item.nome_p}" 
+                onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1527960471264-932f39eb5846?w=500';"
+              />
+              <div class="card-info">
+                <h3>${item.nome_p}</h3>
+                <div class="preco">R$ ${parseFloat(item.valor_p).toFixed(2).replace(".", ",")}</div>
+                <div class="qtd-control">
+                  <button type="button" class="btn-qtd" onclick="alterarQuantidade(this, -1)">-</button>
+                  <span class="qtd-numero">0</span>
+                  <button type="button" class="btn-qtd" onclick="alterarQuantidade(this, 1)">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      async function buscarProdutos() {
+        const containerBebidas = document.getElementById("lista-bebidas");
+        const containerComidas = document.getElementById("lista-comidas");
+
+        try {
+          const { data: produtos, error } = await supabaseClient
+            .from("produto")
+            .select("*");
+
+          if (error) {
+            console.error("Erro Supabase:", error);
+            containerBebidas.innerHTML =
+              "<p style='padding:15px;'>Erro ao carregar banco.</p>";
+            containerComidas.innerHTML =
+              "<p style='padding:15px;'>Erro ao carregar banco.</p>";
+            return;
+          }
+
+          produtosCarregados = produtos || [];
+
+          if (produtosCarregados.length === 0) {
+            containerBebidas.innerHTML =
+              "<p style='padding:15px;'>Nenhum item cadastrado.</p>";
+            containerComidas.innerHTML =
+              "<p style='padding:15px;'>Nenhum item cadastrado.</p>";
+            return;
+          }
+
+          containerBebidas.innerHTML = "";
+          containerComidas.innerHTML = "";
+
+          let qtdBebidas = 0;
+          let qtdComidas = 0;
+
+          produtosCarregados.forEach((item) => {
+            const cat = String(item.Categoria || "")
+              .toLowerCase()
+              .trim();
+
+            if (cat === "bebida" || cat.startsWith("bebida")) {
+              containerBebidas.innerHTML += criarCardHTML(item);
+              qtdBebidas++;
+            } else {
+              containerComidas.innerHTML += criarCardHTML(item);
+              qtdComidas++;
+            }
+          });
+
+          if (qtdBebidas === 0) {
+            containerBebidas.innerHTML =
+              "<p style='padding:15px; color:#94a3b8;'>Nenhuma bebida cadastrada.</p>";
+          }
+          if (qtdComidas === 0) {
+            containerComidas.innerHTML =
+              "<p style='padding:15px; color:#94a3b8;'>Nenhuma comida cadastrada.</p>";
+          }
+
+          swiperBebidas.update();
+          swiperComidas.update();
+        } catch (err) {
+          console.error("Erro JavaScript:", err);
+        }
+      }
+
+      window.addEventListener("DOMContentLoaded", buscarProdutos);
+
+      function alterarQuantidade(btn, delta) {
+        const card = btn.closest(".card-produto");
+        const id = card.getAttribute("data-id");
+        const produto = produtosCarregados.find(
+          (p) => String(p.id) === String(id),
+        );
+        const estoqueMax = produto
+          ? Math.max(0, Number(produto.quntidade_atual ?? 0))
+          : Infinity;
+
+        const qtdSpan = card.querySelector(".qtd-numero");
+        let qtdAtual = parseInt(qtdSpan.innerText, 10) || 0;
+        let novaQtd = qtdAtual + delta;
+
+        if (novaQtd < 0) novaQtd = 0;
+
+        if (delta > 0 && novaQtd > estoqueMax) {
+          alert(`Estoque máximo disponível: ${estoqueMax}`);
+          novaQtd = estoqueMax;
+        }
+
+        qtdSpan.innerText = novaQtd;
+        card.classList.toggle("com-quantidade", novaQtd > 0);
+        calcularTotal();
+      }
+
+      function calcularTotal() {
+        const cards = document.querySelectorAll(".card-produto");
+        total = 0;
+
+        cards.forEach((card) => {
+          const preco = parseFloat(card.getAttribute("data-preco")) || 0;
+          const qtd =
+            parseInt(card.querySelector(".qtd-numero").innerText, 10) || 0;
+          total += preco * qtd;
+        });
+
+        document.getElementById("total-valor").innerText = total.toLocaleString(
+          "pt-BR",
+          { style: "currency", currency: "BRL" },
+        );
+      }
+
+      function gerarPix() {
+        if (total <= 0) {
+          alert("Adicione pelo menos 1 item ao pedido para continuar!");
+          return;
+        }
+
+        const cards = document.querySelectorAll(".card-produto");
+        const resumoContainer = document.getElementById(
+          "resumo-itens-container",
+        );
+        resumoContainer.innerHTML = "";
+
+        let temItens = false;
+
+        cards.forEach((card) => {
+          const qtd =
+            parseInt(card.querySelector(".qtd-numero").innerText, 10) || 0;
+          if (qtd > 0) {
+            temItens = true;
+            const nome = card.querySelector("h3").innerText;
+            const preco = parseFloat(card.getAttribute("data-preco")) || 0;
+            const totalItem = preco * qtd;
+
+            resumoContainer.innerHTML += `
+              <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #334155; padding: 7px 0;">
+                <span><strong style="color: #f59e0b;">${qtd}x</strong> ${nome}</span>
+                <span style="font-weight: 600;">R$ ${totalItem.toFixed(2).replace(".", ",")}</span>
+              </div>
+            `;
+          }
+        });
+
+        if (!temItens) {
+          alert("Adicione pelo menos 1 item ao carrinho!");
+          return;
+        }
+
+        document.getElementById("resumo-total-valor").innerText =
+          total.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+        document.getElementById("checkout-etapa-1").style.display = "block";
+        document.getElementById("checkout-etapa-2").style.display = "none";
+        document.getElementById("modal-pix").style.display = "flex";
+      }
+
+      async function darBaixaEstoque() {
+        const cards = document.querySelectorAll(".card-produto");
+
+        for (const card of cards) {
+          const id = card.getAttribute("data-id");
+          const qtdComprada =
+            parseInt(card.querySelector(".qtd-numero").innerText, 10) || 0;
+
+          if (qtdComprada > 0) {
+            const prodOriginal = produtosCarregados.find(
+              (p) => String(p.id) === String(id),
+            );
+            const estoqueAtual = prodOriginal
+              ? Math.max(0, Number(prodOriginal.quntidade_atual ?? 0))
+              : 0;
+            const novoEstoque = Math.max(0, estoqueAtual - qtdComprada);
+
+            const { error } = await supabaseClient
+              .from("produto")
+              .update({ quntidade_atual: novoEstoque })
+              .eq("id", prodOriginal ? prodOriginal.id : id);
+
+            if (error) {
+              throw error;
+            }
+          }
+        }
+      }
+
+      function avancarParaPix() {
+        const nomeCliente = document
+          .getElementById("cliente-nome")
+          .value.trim();
+
+        if (!nomeCliente) {
+          alert("Por favor, digite seu nome antes de continuar!");
+          document.getElementById("cliente-nome").focus();
+          return;
+        }
+
+        document.getElementById("mensagem-agradecimento").innerText =
+          `Obrigado, ${nomeCliente}!`;
+
+        const codigoPixCopiaCola = gerarPayloadBRCode(
+          CONFIG_PIX.chave,
+          CONFIG_PIX.nome,
+          CONFIG_PIX.cidade,
+          total,
+        );
+
+        const inputPix = document.getElementById("pix-copia-cola");
+        inputPix.value = codigoPixCopiaCola;
+
+        const btnCopiar = document.getElementById("btn-copiar-pix");
+        btnCopiar.innerText = "Copiar Código Pix Copia e Cola";
+        btnCopiar.style.backgroundColor = "#f59e0b";
+        btnCopiar.style.color = "#0f172a";
+
+        document.getElementById("modal-total-final").innerText =
+          `Valor Final: ${total.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}`;
+
+        document.getElementById("checkout-etapa-1").style.display = "none";
+        document.getElementById("checkout-etapa-2").style.display = "block";
+      }
+
+      async function copiarChavePix() {
+        const inputPix = document.getElementById("pix-copia-cola");
+        inputPix.select();
+        inputPix.setSelectionRange(0, 99999);
+
+        try {
+          await navigator.clipboard.writeText(inputPix.value);
+          const btnCopiar = document.getElementById("btn-copiar-pix");
+          btnCopiar.innerText = "✓ Código Copiado!";
+          btnCopiar.style.backgroundColor = "#10b981";
+          btnCopiar.style.color = "#06281e";
+        } catch (err) {
+          console.error("Erro ao copiar código Pix:", err);
+          alert(
+            "Não foi possível copiar automaticamente. Selecione e copie o código manualmente.",
+          );
+        }
+      }
+
+      async function finalizarPedido() {
+        const btnFinalizar = document.getElementById("btn-finalizar-pedido");
+        const textoOriginal = btnFinalizar.innerText;
+        btnFinalizar.innerText = "Finalizando...";
+        btnFinalizar.disabled = true;
+
+        try {
+          await darBaixaEstoque();
+
+          const cards = document.querySelectorAll(".card-produto");
+          cards.forEach((card) => {
+            card.querySelector(".qtd-numero").innerText = "0";
+            card.classList.remove("com-quantidade");
+          });
+
+          document.getElementById("cliente-nome").value = "";
+          calcularTotal();
+          await buscarProdutos();
+          fecharModal();
+        } catch (err) {
+          console.error("Erro ao finalizar pedido:", err);
+          alert("Ocorreu um erro ao atualizar o estoque. Tente novamente.");
+        } finally {
+          btnFinalizar.innerText = textoOriginal;
+          btnFinalizar.disabled = false;
+        }
+      }
+
+      function fecharModal() {
+        document.getElementById("modal-pix").style.display = "none";
+      }
+    </script>
+  </body>
+</html>
