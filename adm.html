@@ -301,10 +301,18 @@
         margin-bottom: 14px;
       }
 
-      .grafico-box {
-        position: relative;
-        height: 300px;
+      /* Gráfico com rolagem horizontal para exibir todos os produtos */
+      .chart-scroll-wrapper {
         width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 6px;
+      }
+
+      .chart-inner {
+        position: relative;
+        height: 310px;
+        min-width: 100%;
       }
 
       /* Controle de Estoque Rápido */
@@ -554,8 +562,8 @@
           padding: 14px;
         }
 
-        .grafico-box {
-          height: 250px;
+        .chart-inner {
+          height: 260px;
         }
 
         th,
@@ -682,8 +690,10 @@
         <div class="relatorios-grid">
           <div class="card-relatorio">
             <h3>Saída no Período vs. Estoque Atual</h3>
-            <div class="grafico-box">
-              <canvas id="grafico-comparacao-estoque"></canvas>
+            <div class="chart-scroll-wrapper">
+              <div class="chart-inner" id="chartProdutosInner">
+                <canvas id="graficoProdutos"></canvas>
+              </div>
             </div>
           </div>
 
@@ -872,7 +882,6 @@
             prod.imagem ||
             "https://images.unsplash.com/photo-1527960471264-932f39eb5846?w=100";
 
-          // Leitura da coluna quntidade_atual com valor padrão 0
           const quantidadeEstoque =
             prod.quntidade_atual !== undefined && prod.quntidade_atual !== null
               ? prod.quntidade_atual
@@ -1016,8 +1025,8 @@
       }
 
       function renderizarComparacaoEstoque(vendasPeriodo) {
-        const canvas = document.getElementById("grafico-comparacao-estoque");
-        const box = canvas ? canvas.parentElement : null;
+        const canvas = document.getElementById("graficoProdutos");
+        const inner = document.getElementById("chartProdutosInner");
         if (!canvas) return;
 
         const vendidosPorId = new Map();
@@ -1060,12 +1069,10 @@
           (a, b) => b.vendidos - a.vendidos || b.estoque - a.estoque,
         );
 
-        // Todos os produtos cadastrados
-        const topItens = comparacao;
-
-        if (box) {
-          const alturaCalculada = Math.max(310, topItens.length * 48);
-          box.style.height = `${alturaCalculada}px`;
+        // Ajusta a largura interna dinamicamente para comportar todos os produtos com rolagem horizontal
+        if (inner) {
+          const larguraMinima = Math.max(320, comparacao.length * 88);
+          inner.style.width = `${larguraMinima}px`;
         }
 
         if (chartComparacaoEstoque) {
@@ -1075,11 +1082,11 @@
         chartComparacaoEstoque = new Chart(canvas.getContext("2d"), {
           type: "bar",
           data: {
-            labels: topItens.map((item) => item.nome),
+            labels: comparacao.map((item) => item.nome),
             datasets: [
               {
                 label: "Vendidos no período",
-                data: topItens.map((item) => item.vendidos),
+                data: comparacao.map((item) => item.vendidos),
                 backgroundColor: "rgba(245, 158, 11, 0.85)",
                 borderColor: "#f59e0b",
                 borderWidth: 1,
@@ -1087,7 +1094,7 @@
               },
               {
                 label: "Estoque atual",
-                data: topItens.map((item) => item.estoque),
+                data: comparacao.map((item) => item.estoque),
                 backgroundColor: "rgba(16, 185, 129, 0.85)",
                 borderColor: "#10b981",
                 borderWidth: 1,
@@ -1130,7 +1137,6 @@
         );
         const imagem = document.getElementById("prod-imagem").value;
 
-        // Criação da propriedade idêntica à do banco
         const produtoData = {
           nome_p,
           Categoria,
@@ -1140,14 +1146,12 @@
         };
 
         if (id) {
-          // Atualiza registro existente
           const { error } = await supabaseClient
             .from("produto")
             .update(produtoData)
             .eq("id", id);
           if (error) alert("Erro ao atualizar: " + error.message);
         } else {
-          // Insere novo registro
           const { error } = await supabaseClient
             .from("produto")
             .insert([produtoData]);
@@ -1187,7 +1191,6 @@
         const estoqueAtual = prod.quntidade_atual ?? 0;
         const novoEstoque = Math.max(0, estoqueAtual + delta);
 
-        // Atualização da coluna quntidade_atual
         const { error } = await supabaseClient
           .from("produto")
           .update({ quntidade_atual: novoEstoque })
