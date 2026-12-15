@@ -29,6 +29,12 @@
         --perigo-hover: #dc2626;
       }
 
+      html,
+      body {
+        max-width: 100%;
+        overflow-x: hidden;
+      }
+
       body {
         background-color: var(--bg-principal);
         color: var(--texto-principal);
@@ -38,7 +44,7 @@
 
       header {
         background-color: rgba(15, 23, 42, 0.95);
-        padding: 16px 4%;
+        padding: 14px 4%;
         display: grid;
         grid-template-columns: 1fr auto 1fr;
         align-items: center;
@@ -58,13 +64,14 @@
       }
 
       .logo-img {
-        width: 80px;
-        height: 80px;
+        width: 72px;
+        height: 72px;
         object-fit: contain;
         border-radius: 8px;
         border: 1px solid rgba(245, 158, 11, 0.45);
         background-color: var(--bg-superficie);
         padding: 3px;
+        flex-shrink: 0;
       }
 
       .header-center {
@@ -77,28 +84,31 @@
         font-size: 1.45rem;
         font-weight: 800;
         letter-spacing: 0.8px;
+        line-height: 1.15;
       }
 
       .subtitulo-admin {
         display: block;
-        font-size: 0.75rem;
+        font-size: 0.72rem;
         color: var(--texto-secundario);
         text-transform: uppercase;
         letter-spacing: 1px;
-        margin-top: 2px;
+        margin-top: 3px;
       }
 
       .header-right {
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: 10px;
         justify-self: end;
+        flex-wrap: wrap;
+        justify-content: flex-end;
       }
 
       .link-voltar {
         color: var(--texto-principal);
         text-decoration: none;
-        font-size: 0.9rem;
+        font-size: 0.88rem;
         font-weight: 600;
         padding: 7px 12px;
         border-radius: 6px;
@@ -119,10 +129,12 @@
         background-color: transparent;
         color: var(--ambar);
         border: 1px solid var(--ambar);
-        padding: 8px 16px;
+        padding: 8px 14px;
         border-radius: 6px;
         cursor: pointer;
         font-weight: 700;
+        font-size: 0.88rem;
+        white-space: nowrap;
         transition:
           background-color 0.2s,
           color 0.2s;
@@ -135,7 +147,7 @@
 
       /* Container Principal do Painel */
       .container {
-        padding: 32px 4%;
+        padding: 28px 4%;
         max-width: 1200px;
         margin: 0 auto;
       }
@@ -145,12 +157,12 @@
         justify-content: space-between;
         align-items: center;
         flex-wrap: wrap;
-        gap: 16px;
-        margin-bottom: 24px;
+        gap: 14px;
+        margin-bottom: 20px;
       }
 
       .actions-bar h2 {
-        font-size: 1.35rem;
+        font-size: 1.3rem;
         color: var(--texto-principal);
         border-left: 4px solid var(--ambar);
         padding-left: 12px;
@@ -183,7 +195,7 @@
         background-color: var(--esmeralda);
         color: #06281e;
         border: none;
-        padding: 10px 20px;
+        padding: 10px 18px;
         font-size: 0.95rem;
         font-weight: 700;
         border-radius: 6px;
@@ -204,6 +216,7 @@
         background-color: var(--bg-superficie);
         border-radius: 10px;
         overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
         border: 1px solid var(--borda-suave);
         box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
       }
@@ -212,21 +225,28 @@
         width: 100%;
         border-collapse: collapse;
         text-align: left;
+        min-width: 540px;
+      }
+
+      .card-relatorio .tabela-container table {
+        min-width: 440px;
       }
 
       th,
       td {
-        padding: 15px;
+        padding: 13px 14px;
         border-bottom: 1px solid var(--borda-suave);
+        vertical-align: middle;
       }
 
       th {
         background-color: #162033;
         color: var(--ambar);
-        font-size: 0.82rem;
+        font-size: 0.78rem;
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.6px;
+        white-space: nowrap;
       }
 
       tr:last-child td {
@@ -238,29 +258,31 @@
       }
 
       .prod-img-thumb {
-        width: 48px;
-        height: 48px;
+        width: 46px;
+        height: 46px;
         object-fit: contain;
         background-color: var(--bg-principal);
         border: 1px solid var(--borda-suave);
         border-radius: 6px;
         padding: 2px;
+        display: block;
       }
 
       .preco-destaque {
         color: var(--esmeralda);
         font-weight: 700;
+        white-space: nowrap;
       }
 
       /* Seção de Relatórios de Vendas */
       .relatorios-section {
-        margin-top: 40px;
+        margin-top: 36px;
       }
 
       .relatorios-grid {
         display: grid;
         grid-template-columns: 1fr 1.25fr;
-        gap: 24px;
+        gap: 20px;
         align-items: start;
       }
 
@@ -268,19 +290,20 @@
         background-color: var(--bg-superficie);
         border: 1px solid var(--borda-suave);
         border-radius: 10px;
-        padding: 20px;
+        padding: 18px;
         box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+        min-width: 0;
       }
 
       .card-relatorio h3 {
-        font-size: 1.05rem;
+        font-size: 1.02rem;
         color: var(--ambar);
-        margin-bottom: 16px;
+        margin-bottom: 14px;
       }
 
       .grafico-box {
         position: relative;
-        height: 310px;
+        height: 300px;
         width: 100%;
       }
 
@@ -288,7 +311,7 @@
       .qtd-admin-control {
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 6px;
       }
 
       .btn-qtd-small {
@@ -300,6 +323,7 @@
         border-radius: 6px;
         cursor: pointer;
         font-weight: 700;
+        flex-shrink: 0;
         transition:
           background-color 0.2s,
           border-color 0.2s;
@@ -312,21 +336,28 @@
       }
 
       .estoque-valor {
-        min-width: 30px;
+        min-width: 26px;
         text-align: center;
-        font-size: 1.05rem;
+        font-size: 1rem;
         color: var(--esmeralda);
+      }
+
+      .acoes-celula {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
       }
 
       /* Botões de Ação na Tabela */
       .btn-acao {
-        padding: 6px 12px;
+        padding: 6px 10px;
         border: none;
         border-radius: 6px;
         cursor: pointer;
         font-weight: 700;
-        font-size: 0.85rem;
-        margin-right: 6px;
+        font-size: 0.82rem;
+        white-space: nowrap;
         transition:
           background-color 0.2s,
           opacity 0.2s;
@@ -365,12 +396,13 @@
         z-index: 200;
         justify-content: center;
         align-items: center;
-        padding: 16px;
+        padding: 14px;
+        overflow-y: auto;
       }
 
       .modal-content {
         background-color: var(--bg-superficie);
-        padding: 28px;
+        padding: 24px;
         border-radius: 10px;
         width: 100%;
         max-width: 450px;
@@ -381,8 +413,8 @@
 
       .close-modal {
         position: absolute;
-        top: 14px;
-        right: 18px;
+        top: 12px;
+        right: 16px;
         color: var(--texto-secundario);
         font-size: 26px;
         cursor: pointer;
@@ -394,7 +426,7 @@
       }
 
       .form-group {
-        margin-bottom: 15px;
+        margin-bottom: 14px;
       }
 
       .form-group label {
@@ -458,19 +490,87 @@
         }
       }
 
-      @media (max-width: 680px) {
+      @media (max-width: 720px) {
         header {
           grid-template-columns: auto 1fr auto;
-          padding: 12px 3%;
+          padding: 10px 3%;
+          gap: 8px;
+        }
+
+        .logo-img {
+          width: 48px;
+          height: 48px;
         }
 
         .titulo-site {
-          font-size: 1.1rem;
+          font-size: 1.05rem;
         }
 
-        .link-voltar {
-          padding: 6px 9px;
-          font-size: 0.8rem;
+        .subtitulo-admin {
+          font-size: 0.62rem;
+          letter-spacing: 0.6px;
+        }
+
+        .link-voltar,
+        .btn-header {
+          padding: 6px 8px;
+          font-size: 0.78rem;
+        }
+
+        .container {
+          padding: 20px 3%;
+        }
+
+        .actions-bar {
+          flex-direction: column;
+          align-items: stretch;
+          gap: 10px;
+          margin-bottom: 16px;
+        }
+
+        .actions-bar h2 {
+          font-size: 1.12rem;
+        }
+
+        .btn-novo {
+          width: 100%;
+          text-align: center;
+        }
+
+        .controles-periodo {
+          width: 100%;
+        }
+
+        .select-periodo {
+          flex: 1 1 auto;
+          min-width: 140px;
+        }
+
+        .controles-periodo .btn-header {
+          flex: 0 0 auto;
+        }
+
+        .card-relatorio {
+          padding: 14px;
+        }
+
+        .grafico-box {
+          height: 250px;
+        }
+
+        th,
+        td {
+          padding: 10px 9px;
+          font-size: 0.85rem;
+        }
+
+        .prod-img-thumb {
+          width: 38px;
+          height: 38px;
+        }
+
+        .modal-content {
+          padding: 20px 16px;
         }
       }
     </style>
@@ -792,8 +892,10 @@
                 </div>
               </td>
               <td>
-                <button class="btn-acao btn-editar" onclick="editarProduto(${prod.id})">Editar</button>
-                <button class="btn-acao btn-excluir" onclick="excluirProduto(${prod.id})">Excluir</button>
+                <div class="acoes-celula">
+                  <button class="btn-acao btn-editar" onclick="editarProduto(${prod.id})">Editar</button>
+                  <button class="btn-acao btn-excluir" onclick="excluirProduto(${prod.id})">Excluir</button>
+                </div>
               </td>
             </tr>
           `;
@@ -1122,4 +1224,6 @@
     </script>
   </body>
 </html>
-```[cite: 1]
+```[cite: 1, 2]
+
+Se quiser que no celular a tabela de **Produtos Cadastrados** ou de **Últimas Vendas** vire cartões empilhados em vez de ter rolagem lateral, me diga qual delas você prefere assim.
